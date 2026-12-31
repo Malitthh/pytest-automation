@@ -6,3 +6,4 @@ venv/
 reports/
 test-results/
 .vscode/
+.ruff_cache/

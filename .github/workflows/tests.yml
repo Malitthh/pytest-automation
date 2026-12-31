@@ -21,7 +21,7 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: playwright install --with-deps chromium
-      - run: pytest
+      - run: python -m pytest -n 3
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -29,3 +29,16 @@ jobs:
           path: |
             reports/
             test-results/
+
+  # The README promises Python 3.10. These checks need no browser, so the site gets no extra visits.
+  oldest-python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pytest checks
