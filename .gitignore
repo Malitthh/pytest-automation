@@ -1,6 +1,9 @@
-*.py[cod]
 __pycache__/
+*.pyc
+.venv/
 venv/
 .pytest_cache/
 reports/
+test-results/
 .vscode/
+.ruff_cache/

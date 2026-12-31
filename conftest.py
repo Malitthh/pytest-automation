@@ -1,32 +1,27 @@
 import pytest
-from CalculatorNet.config.config import get_config as get_calculatornet_config
-from CalculatorNet.pages.financial.repayment_calculator_page import RepaymentCalculatorPage
+from playwright.sync_api import Page
 
-# Browser configurationS
-@pytest.fixture(scope="session")
-def browser_type_launch_args(browser_type_launch_args):
-    return {
-        **browser_type_launch_args,
-        "headless": True,
-        "args": [
-            "--start-maximized",
-            "--window-size=1920,1080",
-        ],
-        "ignore_default_args": ["--enable-automation"],
-    }
+from pages.repayment_calculator_page import RepaymentCalculatorPage
 
-@pytest.fixture(scope="session")
-def browser_context_args(browser_context_args):
-    return {
-        **browser_context_args,
-        "viewport": None,
-        "ignore_https_errors": True,
-    }
 
-@pytest.fixture(scope="session")
-def calculatornet_config():
-    return get_calculatornet_config()
+def pytest_addoption(parser: pytest.Parser) -> None:
+    parser.addoption("--risk", help="run only the tests for one risk in docs/TEST-STRATEGY.md, for example R1")
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    risk = config.getoption("--risk")
+    if not risk:
+        return
+    chosen = [item for item in items if any(risk in mark.args for mark in item.iter_markers("risk"))]
+    if not chosen:
+        raise pytest.UsageError(f"No test has the risk {risk}. The risks are listed in docs/TEST-STRATEGY.md")
+    config.hook.pytest_deselected(items=[item for item in items if item not in chosen])
+    items[:] = chosen
+
 
 @pytest.fixture
-def repayment_page(page, calculatornet_config) -> RepaymentCalculatorPage:
-    return RepaymentCalculatorPage(page, calculatornet_config.base_url)
+def calculator(page: Page) -> RepaymentCalculatorPage:
+    """The calculator, already open. Playwright gives every test its own clean browser context."""
+    calculator = RepaymentCalculatorPage(page)
+    calculator.open()
+    return calculator

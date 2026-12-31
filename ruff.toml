@@ -1,0 +1,6 @@
+line-length = 120
+target-version = "py310"
+
+[lint]
+# ERA finds switched-off code and FIX finds TODOs. The other groups find likely bugs and unclear code.
+select = ["E", "W", "F", "I", "N", "B", "UP", "C4", "SIM", "RET", "ARG", "PT", "PTH", "ERA", "FIX", "RUF"]
